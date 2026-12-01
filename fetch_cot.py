@@ -106,6 +106,14 @@ def main():
             "rows": rows,
         }
         path = out_dir / f"{cat}.json"
+        if path.exists():
+            try:
+                old = json.loads(path.read_text(encoding="utf-8"))
+                if old.get("rows") == rows:
+                    print(f"{cat}: unchanged (as of {as_of}); file not rewritten")
+                    continue
+            except (ValueError, OSError):
+                pass
         path.write_text(json.dumps(payload, separators=(",", ":")), encoding="utf-8")
         print(f"wrote {path} ({path.stat().st_size // 1024} KB), as of {as_of}")
 

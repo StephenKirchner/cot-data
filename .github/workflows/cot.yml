@@ -3,9 +3,12 @@ name: CFTC COT positioning data
 on:
   schedule:
     # CFTC releases Friday 15:30 US Eastern = 19:30 UTC (EDT) / 20:30 UTC (EST).
-    - cron: "45 21 * * 5"   # Friday 21:45 UTC: after the release in either season
-    - cron: "30 23 * * 5"   # Friday 23:30 UTC: retry if the first pull was early
-    - cron: "0 22 * * 1,2"  # Monday/Tuesday: holiday-delayed releases
+    # GitHub can start scheduled runs hours late, so several slots follow each
+    # release; a run that finds no new data changes nothing.
+    - cron: "45 21 * * 5"   # Friday 21:45 UTC (Saturday 08:45 Sydney)
+    - cron: "35 23 * * 5"   # Friday 23:35 UTC
+    - cron: "25 2 * * 6"    # Saturday 02:25 UTC (13:25 Sydney)
+    - cron: "17 22 * * 1,2" # Monday/Tuesday 22:17 UTC: holiday-delayed releases
   workflow_dispatch: {}
 
 permissions:
@@ -20,6 +23,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main   # branch tip, not the run's pinned commit: re-running an old run then pushes cleanly
 
       - uses: actions/setup-python@v5
         with:
