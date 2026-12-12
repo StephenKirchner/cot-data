@@ -3,11 +3,13 @@ name: CFTC COT positioning data
 on:
   schedule:
     # CFTC releases Friday 15:30 US Eastern = 19:30 UTC (EDT) / 20:30 UTC (EST).
-    # GitHub can start scheduled runs hours late, so several slots follow each
-    # release; a run that finds no new data changes nothing.
-    - cron: "45 21 * * 5"   # Friday 21:45 UTC (Saturday 08:45 Sydney)
-    - cron: "35 23 * * 5"   # Friday 23:35 UTC
-    - cron: "25 2 * * 6"    # Saturday 02:25 UTC (13:25 Sydney)
+    # GitHub starts scheduled runs hours late and silently drops some slots
+    # altogether (all three Friday/Saturday slots were dropped on 2026-12-11),
+    # so poll hourly from Friday 21:07 UTC through Saturday 12:07 UTC
+    # (Saturday 08:07 to 23:07 Sydney). A run that finds no new data changes
+    # nothing, and the concurrency group keeps late-starting runs from overlapping.
+    - cron: "7 21-23 * * 5" # Friday 21:07, 22:07, 23:07 UTC
+    - cron: "7 0-12 * * 6"  # Saturday 00:07 to 12:07 UTC, hourly
     - cron: "17 22 * * 1,2" # Monday/Tuesday 22:17 UTC: holiday-delayed releases
   workflow_dispatch: {}
 
